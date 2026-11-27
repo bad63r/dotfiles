@@ -4,7 +4,7 @@ My Emacs configuration. Not much, but it is honest work :)
 
 Put init.el and emacs-custom.el in ~/.emacs.d directory.
 
-Put .bashrc in ~/.bashrc . In that file there is line 
+Put .bashrc in ~/.bashrc In that file there is line 
 `
 alias emacs='/usr/local/bin/emacsclient_script.sh'
 `
