@@ -1,4 +1,7 @@
-; Disable defaul welcome screen
+;; -*- lexical-binding: t; -*-
+
+
+;Disable defaul welcome screen
 (setq inhibit-startup-message t)
 
 
@@ -50,7 +53,7 @@
 ;fixing ctrl-<backspace> behavior to delete until new line, not hungry delete
 (global-set-key  [C-backspace] 'mycustom/backward-kill-word)
 
-(when (member "Source Code Pro" (font-family-list)) (set-frame-font "Source Code Pro-10" t t))
+(when (member "Source Code Pro" (font-family-list)) (set-frame-font "Source Code Pro-11" t t))
 (set-face-attribute 'default nil :height 100)     ;;Default font size %
 
 
@@ -64,15 +67,18 @@
 ;; jump to file with <C-x r j>
 (set-register ?k '(file . "/home/bad63r/kde/src/plasma-desktop/applets/kicker/DashboardRepresentation.qml"))
 (set-register ?L '(file . "/home/bad63r/Documents/work/hexanalytics-core/src/language.c"))
-(set-register ?M '(file . "/home/bad63r/Documents/work/hexanalytics-core/src/mediation.c"))
+;(set-register ?M '(file . "/home/bad63r/Documents/work/hexanalytics-core/src/mediation.c"))
+(set-register ?m '(file . "/home/bad63r/Documents/work/hexrt-fraud-online/src/xmon.c"))
 
 ;; Set up the visible bell
 (setq visible-bell t)
 
 (setq font-lock-maximum-decoration 5)
 
-(setq c-default-style "linux"
-  c-basic-offset 2)
+;; (setq c-default-style "linux"
+;;   c-basic-offset 2)
+
+(setq c-default-style "linux")
 
 
 ;; set to autocomplete pair brackets in C/C++ mode
@@ -138,7 +144,7 @@
 (use-package highlight-indent-guides
   :config
   (add-hook 'prog-mode-hook 'highlight-indent-guides-mode)
-  (setq highlight-indent-guides-method 'bitmap)
+  (setq highlight-indent-guides-method 'character)
   (setq highlight-indent-guides-auto-character-face-perc 80))
 
 ; emacs welcoming screen
@@ -151,7 +157,8 @@
     
     (setq dashboard-items '((recents  . 10)
                             (bookmarks . 10)))
-    (dashboard-setup-startup-hook))
+    (dashboard-setup-startup-hook)
+)
 
 ;;you need to install package in Arch Linux in order for helm-do-grep-ag to work
 ;;sudo pacman -S the_silver_searcher
@@ -159,6 +166,11 @@
 (defun helm-occur-insert-symbol-regexp ()
     (interactive)
     (helm-set-pattern (concat "\\_<" helm-input "\\_>")))
+
+
+(defun helm-grep-insert-symbol-regexp ()
+    (interactive)
+    (helm-set-pattern (concat "\\<" helm-input "\\>")))
 
 (use-package helm
   :diminish ;;keeps helm out of line mode. it is there but invisible 
@@ -168,6 +180,8 @@
 	("C-x s" . helm-occur)
 	("C-x a" . helm-do-grep-ag)
 	("C-x m" . helm-imenu)
+  	:map helm-grep-map
+	("TAB" . helm-grep-insert-symbol-regexp )
 	:map helm-map
 	("C-j" . helm-next-line)
 	("C-k" . helm-previous-line)
@@ -178,7 +192,6 @@
   :config
   (helm-mode 1)
   (setq helm-boring-buffer-regexp-list (list (rx "*") ) )
-  (helm-sources-using-default-as-input nil)
 )
 
 
@@ -193,14 +206,10 @@
 (setq initial-scratch-message "")
 
 ;; Removes *scratch* from buffer after the mode has been set.
-(defun remove-scratch-buffer ()
-  (if (get-buffer "*scratch*")
-      (kill-buffer "*scratch*")))
-(add-hook 'after-change-major-mode-hook 'remove-scratch-buffer)
-
-;; Removes *messages* from the buffer.
-;; (setq-default message-log-max nil)
-;; (kill-buffer "*Messages*")
+;; (defun remove-scratch-buffer ()
+;;   (if (get-buffer "*scratch*")
+;;       (kill-buffer "*scratch*")))
+;; (add-hook 'after-change-major-mode-hook 'remove-scratch-buffer)
 
 ;; Removes *Completions* from buffer after you've opened a file.
 (add-hook 'minibuffer-exit-hook
@@ -209,12 +218,6 @@
            (and (get-buffer buffer)
                 (kill-buffer buffer)))))
 
-; THIS IS Maybe NOT AVAILABLE ANYMORE
-;; (use-package helm-swoop
-;;   :bind(
-;;   	:map helm-occur-map
-;; 	     ("TAB" . helm-occur-insert-symbol-regexp))
-;; )
 
 
 ;; NOTE: The first time you load your configuration on a new machine, you'll
@@ -234,12 +237,13 @@
   :ensure t
   :custom
   ;; Global settings (defaults)
-  (doom-themes-enable-bold t)   ; if nil, bold is universally disabled
+  (doom-thmes-enable-bold t)   ; if nil, bold is universally disabled
   (doom-themes-enable-italic t) ; if nil, italics is universally disabled
   ;; for treemacs users
   (doom-themes-treemacs-theme "doom-atom") ; use "doom-colors" for less minimal icon theme
   :config
-  (load-theme 'doom-one t))
+  ;(load-theme 'doom-one t))
+  (load-theme 'doom-dark+ t))
 
 
 (use-package which-key
@@ -249,16 +253,6 @@
   (setq which-key-idle-delay 1))
 
 
-; THIS IS ANAVAILABLE AS WELL
-;; (use-package helpful
-;;   :custom
-;;   ;(counsel-describe-function-function #'helpful-callable)
-;;   ;(counsel-describe-variable-function #'helpful-variable)
-;;   :bind
-;;   ([remap describe-function] . counsel-describe-function)
-;;   ([remap describe-command] . helpful-command)
-;;   ;;([remap describe-variable] . counsel-describe-variable)
-;;   ([remap describe-key] . helpful-key))
 
 ; Fix that visual mode selection is still active after right indent
 ; in evil mode
@@ -281,13 +275,14 @@
   (setq evil-want-keybinding nil)
   (setq evil-want-C-u-scroll t)
   ;(setq evil-want-C-i-jump nil)
+  (setq switch-to-prev-buffer-skip-regexp "\\*[^*]+\\*")
   :config
   (evil-mode 1)
   (define-key evil-insert-state-map (kbd "C-g") 'evil-normal-state)
   (define-key evil-insert-state-map (kbd "C-h") 'evil-delete-backward-char-and-join)
   (define-key evil-normal-state-map (kbd "C-j") 'next-buffer)
   (define-key evil-normal-state-map (kbd "C-k") 'previous-buffer)
-  ;(define-key evil-insert-state-map (kbd "C-/") 'yas-expand) ; expand yasnippets
+  (define-key evil-insert-state-map (kbd "C-/") 'yas-expand) ; expand yasnippets
 
   ;; Use visual line motions even outside of visual-line-mode buffers
   (evil-global-set-key 'motion "j" 'evil-next-visual-line)
@@ -317,19 +312,6 @@
   :config
   (evil-collection-init))
 
-(use-package projectile
-  :diminish projectile-mode
-  :config
-  (projectile-mode)
-  (require 'helm)
-  :custom ((projectile-completion-system 'helm))
-  :bind-keymap
-  ("C-c p" . projectile-command-map)
-  :init
-  (when (file-directory-p "~/kde/src/")
-    (setq projectile-project-search-path '("~/kde/src/")))
-  (setq projectile-switch-project-action #'projectile-find-file-dwim))
-
 (defun show-and-copy-file-name ()
   "Show the full path file name in the minibuffer."
   (interactive)
@@ -343,7 +325,7 @@
 
 
 (global-set-key (kbd "C-c b") 'show-and-copy-file-name)
-(global-set-key (kbd "C-c n") 'ff-find-other-file)
+(global-set-key (kbd "C-c n") 'lsp-clangd-find-other-file)
 (global-set-key (kbd "C-c r") 'my-revert-buffer-noconfirm)
 
 ; Set easy-customization file path
@@ -370,6 +352,7 @@
     :config
     (add-hook 'org-mode-hook (lambda () (org-bullets-mode 1))))
 
+
 (use-package imenu-list
   :config
   (global-set-key (kbd "C-'") #'imenu-list-smart-toggle)
@@ -377,20 +360,19 @@
   (setq imenu-list-focus-after-activation 'true)
   (setq imenu-list-size 0.2))
 
-(use-package company
-  :ensure t
-  :config (global-company-mode 1))
 
 (use-package nyan-mode
   :config
   (nyan-mode 1))
 
-;; (use-package yasnippet-snippets)
 
-;; (use-package yasnippet
-;;   :config
-;;   (yas-reload-all)
-;;   (add-hook 'prog-mode-hook #'yas-minor-mode))
+(use-package yasnippet-snippets)
+
+(use-package yasnippet
+  :config
+  (yas-reload-all)
+  (add-hook 'prog-mode-hook #'yas-minor-mode))
+
 
 
 (use-package git-gutter
@@ -406,16 +388,23 @@
 
 (use-package qml-mode)
 
-(setq warning-minimum-level :emergency) ; set to display only emergency warning. it helps with qml-mode and lsp because
+;(setq warning-minimum-level :emergency) ; set to display only emergency warning. it helps with qml-mode and lsp because
 					; there is some warnings there when opening 
 
-
-; Live syntax check; dependency for lsp-mode
-(use-package flycheck)
+(use-package logview
+  :ensure t
+  :init
+  ;; Tell Emacs to load the package from disk when logview-mode is executed
+  (autoload 'logview-mode "logview" nil t)
+  (add-to-list 'auto-mode-alist '("\\.log\\'" . logview-mode)))
 
 (use-package lsp-mode
+  :ensure t
   :init 
   (setq lsp-keymap-prefix "C-c l") ;; set prefix for lsp-command-keymap (few alternatives - "C-l", "C-c l")
+  (setq lsp-enable-snippet nil)
+  (setq lsp-enable-file-watchers nil)
+(setq lsp-clients-clangd-executable "clangd")
   :hook (;; replace XXX-mode with concrete major-mode(e. g. python-mode)
          (qml-mode . lsp)
          (c++-mode . lsp)
@@ -423,10 +412,28 @@
          (cc-mode . lsp)
          ;; ;; if you want which-key integration
          (lsp-mode . lsp-enable-which-key-integration))
-  :commands (lsp lsp-deferred))
+  :commands (lsp lsp-deferred)
+  :config
+  (require 'lsp-clangd)
+  )
+
+; Live syntax check; dependency for lsp-mode
+(use-package flycheck)
+
+(use-package company
+  :ensure t
+  :config (global-company-mode 1)
+  (setq company-minimum-prefix-length 1)
+  (setq company-idle-delay 0.0)
+  :hook (after-init . global-company-mode))
+
+; Stops clangd from automatically adding #include statements when completing symbol
+(setq lsp-clients-clangd-args '("--header-insertion=never" "--j=4" "--background-index"))
 
 ; needed for lsp to work better/optimisation/
 (setq gc-cons-threshold 100000000)
+; max out emacs reads from processes lsp clangd
+(setq read-process-output-max (* 1024 1024)) ;; 1mb
 ;(setq lsp-semantic-tokens-enable t) ;grayout not present code inside #ifdef procedure
 
 (defun desperately-compile ()
@@ -439,4 +446,16 @@
 
 (global-set-key [f5] 'desperately-compile)
 (add-hook 'compilation-filter-hook #'ansi-color-compilation-filter) ; add colors to compilation window
+
+;; this is additional code coloring for emacs
+(font-lock-add-keywords 'c++-mode
+ `((,(concat
+   "\\<[_a-zA-Z][_a-zA-Z0-9]*\\>"       ; Object identifier
+   "\\s *"                              ; Optional white space
+   "\\(?:\\.\\|->\\)"                   ; Member access
+   "\\s *"                              ; Optional white space
+   "\\<\\([_a-zA-Z][_a-zA-Z0-9]*\\)\\>" ; Member identifier
+   "\\s *"                              ; Optional white space
+   "(")                                 ; Paren for method invocation
+   1 'font-lock-function-name-face t)))
 
