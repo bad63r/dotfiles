@@ -205,12 +205,6 @@
 ;; Makes *scratch* empty.
 (setq initial-scratch-message "")
 
-;; Removes *scratch* from buffer after the mode has been set.
-;; (defun remove-scratch-buffer ()
-;;   (if (get-buffer "*scratch*")
-;;       (kill-buffer "*scratch*")))
-;; (add-hook 'after-change-major-mode-hook 'remove-scratch-buffer)
-
 ;; Removes *Completions* from buffer after you've opened a file.
 (add-hook 'minibuffer-exit-hook
       '(lambda ()
@@ -333,9 +327,9 @@
 (load custom-file)
 
 
-(hide-ifdef-mode 1) 
-(setq hide-ifdef-shadow t)
-(add-hook 'prog-mode-hook 'hide-ifdefs)
+;; (hide-ifdef-mode 1) 
+;; (setq hide-ifdef-shadow t)
+;; (add-hook 'prog-mode-hook 'hide-ifdefs)
 
 (add-hook 'prog-mode-hook 'hl-line-mode)
 
@@ -355,7 +349,7 @@
 
 (use-package imenu-list
   :config
-  (global-set-key (kbd "C-'") #'imenu-list-smart-toggle)
+  ;(global-set-key (kbd "C-'") #'imenu-list-smart-toggle)
   (setq imenu-list-position 'left)
   (setq imenu-list-focus-after-activation 'true)
   (setq imenu-list-size 0.2))
@@ -434,7 +428,7 @@
 (setq gc-cons-threshold 100000000)
 ; max out emacs reads from processes lsp clangd
 (setq read-process-output-max (* 1024 1024)) ;; 1mb
-;(setq lsp-semantic-tokens-enable t) ;grayout not present code inside #ifdef procedure
+(setq lsp-semantic-tokens-enable t) ;grayout not present code inside #ifdef procedure
 
 (defun desperately-compile ()
   "Traveling up the path, find a Makefile and `compile'."
@@ -444,8 +438,33 @@
     (cd (locate-dominating-file default-directory "CMakeLists.txt"))
     (compile "cmake --build ./build/ && ./build/test"))))
 
+(setq project-vc-extra-root-markers '(".project.el" ".projectile" ))
+
 (global-set-key [f5] 'desperately-compile)
 (add-hook 'compilation-filter-hook #'ansi-color-compilation-filter) ; add colors to compilation window
+
+;when in eshell, evil mode is initially disabled
+(evil-set-initial-state 'eshell-mode 'emacs)
+;disable ui popup completion in eshell
+(add-hook 'eshell-mode-hook
+          (lambda ()
+            (company-mode -1)))
+
+(use-package all-the-icons-dired
+  :ensure t
+  :after (all-the-icons dired)
+  :hook (dired-mode . all-the-icons-dired-mode))
+
+(use-package dired-subtree
+  :commands (dired-subtree-toggle dired-subtree-cycle)
+  :config
+  (setq dired-subtree-line-prefix "   ")
+  (setq dired-subtree-use-backgrounds nil))
+
+;hide UGO details in dired mode
+(add-hook 'dired-mode-hook #'dired-hide-details-mode)
+;kill old dired window when going into directory in dired
+(setq dired-kill-when-opening-new-dired-buffer t)
 
 ;; this is additional code coloring for emacs
 (font-lock-add-keywords 'c++-mode
