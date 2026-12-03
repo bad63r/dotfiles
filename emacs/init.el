@@ -172,13 +172,19 @@
     (interactive)
     (helm-set-pattern (concat "\\<" helm-input "\\>")))
 
+(defun my-helm-project-grep-ag ()
+  "Run `helm-do-grep-ag' in the current project root."
+  (interactive)
+  (let ((default-directory (project-root (project-current t))))
+    (helm-do-grep-ag nil)))
+
 (use-package helm
   :diminish ;;keeps helm out of line mode. it is there but invisible 
   :bind(("C-x C-f" . helm-find-files)
 	("M-x" . helm-M-x)
 	("C-x b" . helm-buffers-list)
 	("C-x s" . helm-occur)
-	("C-x a" . helm-do-grep-ag)
+	("C-x a" . my-helm-project-grep-ag)
 	("C-x m" . helm-imenu)
   	:map helm-grep-map
 	("TAB" . helm-grep-insert-symbol-regexp )
@@ -192,8 +198,8 @@
   :config
   (helm-mode 1)
   (setq helm-boring-buffer-regexp-list (list (rx "*") ) )
+  (setq helm-occur-keep-closest-position t)
 )
-
 
 (setq helm-buffer-max-length nil)
 (setq helm-find-files-sort-directories t)
@@ -231,7 +237,7 @@
   :ensure t
   :custom
   ;; Global settings (defaults)
-  (doom-thmes-enable-bold t)   ; if nil, bold is universally disabled
+  (doom-themes-enable-bold t)   ; if nil, bold is universally disabled
   (doom-themes-enable-italic t) ; if nil, italics is universally disabled
   ;; for treemacs users
   (doom-themes-treemacs-theme "doom-atom") ; use "doom-colors" for less minimal icon theme
