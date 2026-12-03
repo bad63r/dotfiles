@@ -326,11 +326,6 @@
 (setq custom-file "~/.emacs.d/emacs-custom.el")
 (load custom-file)
 
-
-;; (hide-ifdef-mode 1) 
-;; (setq hide-ifdef-shadow t)
-;; (add-hook 'prog-mode-hook 'hide-ifdefs)
-
 (add-hook 'prog-mode-hook 'hl-line-mode)
 
 ; set italic, bold more beautiful in org mode
@@ -465,6 +460,30 @@
 (add-hook 'dired-mode-hook #'dired-hide-details-mode)
 ;kill old dired window when going into directory in dired
 (setq dired-kill-when-opening-new-dired-buffer t)
+
+(use-package magit
+  :ensure t
+  :bind
+  ("C-x g" . magit-status)
+  :custom
+  ;; Open Magit status in the current window instead of splitting
+  (magit-display-buffer-function #'magit-display-buffer-same-window-except-diff-v1))
+
+
+;; 1. Single-frame layout for dwm
+(setq ediff-window-setup-function 'ediff-setup-windows-plain)
+(setq ediff-split-window-function 'split-window-horizontally)
+
+;; 2. Color ALL hunks red (A) and green (B); brighten the active hunk
+(custom-set-faces
+ '(ediff-even-diff-A ((t (:background "#3a2224" :extend t))))
+ '(ediff-odd-diff-A  ((t (:background "#3a2224" :extend t))))
+ '(ediff-even-diff-B ((t (:background "#223a26" :extend t))))
+ '(ediff-odd-diff-B  ((t (:background "#223a26" :extend t))))
+ '(ediff-current-diff-A ((t (:background "#55282c" :extend t))))
+ '(ediff-current-diff-B ((t (:background "#285530" :extend t))))
+ '(ediff-fine-diff-A ((t (:background "#7c3238" :weight bold))))
+ '(ediff-fine-diff-B ((t (:background "#327c3e" :weight bold)))))
 
 ;; this is additional code coloring for emacs
 (font-lock-add-keywords 'c++-mode
